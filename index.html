@@ -158,7 +158,7 @@ table{font-size:13px}
 #serLog{max-height:30vh}.noack b{color:var(--c1)}.noack span{flex:1;line-height:1.5}
 footer{margin:28px 28px 0}
 </style></head><body><div class="wrapx">
-<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.29 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
+<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.30 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
 <div id="msg">Carregando configuração…</div>
 <div class="semusb" id="semusb"><b>Ligue o ESP32 no cabo USB e clique em "Conectar USB".</b><br>
 Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduino IDE antes: só um programa pode usar a porta.<br>
@@ -719,7 +719,7 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
 </div>
 <div class="sys-box">
 <h3>Informações</h3>
-<div class="mu">Petterson Tools · PT CAN Lab v2.29 (PT-CAN-01) — ECU › Iveco › Painel Eurocargo/Tector (teste e alinhamento de ponteiros) · Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
+<div class="mu">Petterson Tools · PT CAN Lab v2.30 (PT-CAN-01) — ECU › Iveco › Painel Eurocargo/Tector (teste e alinhamento de ponteiros) · Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
 <div class="mu">ESP32 + MCP2515 + TJA1050 · J1939 250 kbps</div>
 <div class="mu" id="sysHeap"></div>
 </div>
@@ -2247,12 +2247,12 @@ $('#ivDm1').onclick=ivLerDm1;
 // v2.28: usa a simulação J1939 do firmware (/api/sim) — a mesma do teste do painel Scania, que já move os
 // ponteiros deste painel — com varredura e valores fixos para alinhar ponteiros.
 const IPK=['rpm','coolant','oilT','oilP','oilLvl','coolLvl','speed','fuelLvl','batt','air1','air2'];
-const IPPRE={rpm:[0,500,1000,1500,2000,2500,3000,3500],coolant:[40,60,80,90,100,110],oilT:[60,90,120],oilP:[0,2,4,6],oilLvl:[0,25,50,75,100],
+const IPPRE={rpm:[0,500,1000,1500,2000,2500,3000,3500],coolant:[40,60,80,90,100,110,120],oilT:[60,90,120],oilP:[0,2,4,6],oilLvl:[0,25,50,75,100],
  coolLvl:[0,100],speed:[0,20,40,60,80,100,120,130],fuelLvl:[0,25,50,75,100],batt:[24,28],air1:[0,4,6,8,10],air2:[0,4,6,8,10]};
 const IPCAL=[['Zero (motor parado)','rpm=0&speed=0&coolant=-40&oilP=0'],['1000 rpm · 40 km/h · 60 °C','rpm=1000&speed=40&coolant=60'],
- ['1500 rpm · 60 km/h · 80 °C','rpm=1500&speed=60&coolant=80'],['2000 rpm · 80 km/h · 100 °C','rpm=2000&speed=80&coolant=100'],['2500 rpm · 100 km/h · 110 °C','rpm=2500&speed=100&coolant=110'],['3500 rpm · 130 km/h (fim de escala)','rpm=3500&speed=130']];
+ ['1500 rpm · 60 km/h · 80 °C','rpm=1500&speed=60&coolant=80'],['2000 rpm · 80 km/h · 100 °C','rpm=2000&speed=80&coolant=100'],['2500 rpm · 100 km/h · 110 °C','rpm=2500&speed=100&coolant=110'],['3500 rpm · 130 km/h · 120 °C (fim de escala)','rpm=3500&speed=130&coolant=120']];
 let ipFirst=true,ipBusy={},ipHold=0,ipSweep=false,ipTm={};
-const IPMAX={rpm:3500,speed:130};   // v2.29: escala deste painel (conta-giros até 3500 rpm, velocímetro até 130 km/h)
+const IPMAX={rpm:3500,speed:130,coolant:120};   // v2.29: escala deste painel (conta-giros até 3500 rpm, velocímetro até 130 km/h)
 SIMP.filter(x=>IPK.includes(x[1])).forEach(([g,k,l,mi,ma,st,u])=>{ma=IPMAX[k]??ma;const d=document.createElement('div');
  d.style.cssText='display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;margin:5px 0';
  d.innerHTML='<span class="mu">'+l+'</span><input type="range" id="ip_'+k+'" min="'+mi+'" max="'+ma+'" step="'+st+'" style="padding:0"><span id="ipv_'+k+'" style="text-align:right;font-variant-numeric:tabular-nums"></span>'+
