@@ -158,7 +158,7 @@ table{font-size:13px}
 #serLog{max-height:30vh}.noack b{color:var(--c1)}.noack span{flex:1;line-height:1.5}
 footer{margin:28px 28px 0}
 </style></head><body><div class="wrapx">
-<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.26 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
+<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.27 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
 <div id="msg">Carregando configuração…</div>
 <div class="semusb" id="semusb"><b>Ligue o ESP32 no cabo USB e clique em "Conectar USB".</b><br>
 Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduino IDE antes: só um programa pode usar a porta.<br>
@@ -332,6 +332,7 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
 <div class="crumb"><a data-crumb="home">ECU</a> › <b style="color:var(--tx)">Iveco</b></div>
 <div class="mgrid">
 <button class="mcard" data-go="ivEdc"><b>EDC7 UC31</b><span>Stralis · motor J1939 a 250 kbps: falhas DM1/DM2 com código Iveco, OBD-II (VIN, calibração), identificação J1939, Address Claim</span></button>
+<button class="mcard" data-go="ivPn"><b>Painel (Eurocargo / Tector)</b><span>Painel 504101676 · J1939 250 kbps (SA 0x17): simula o motor (nível e pressão do óleo, temperaturas, rotação) e mostra o que o próprio painel está lendo</span></button>
 </div>
 </div>
 </section>
@@ -468,6 +469,53 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
 </div>
 <div class="wrap" style="max-height:none"><table class="ecu-tbl"><thead><tr><th>Pedido</th><th>Informação</th><th>Valor</th><th>Resposta</th></tr></thead><tbody id="obRows"><tr><td colspan="4" class="mu">Clique em "Ler OBD-II".</td></tr></tbody></table></div>
 <p class="mu" style="margin-top:8px">Atenção: o OBD-II só mostra falhas de <b>emissões</b> no padrão P/C/B/U. As falhas próprias da Iveco (013A, 0127…) aparecem no DM1, na tabela acima.</p>
+</div>
+</section>
+
+<!-- v2.27: Iveco painel Eurocargo/Tector -->
+<section class="pg" id="ivPn">
+<div class="crumb"><a data-crumb="home">ECU</a> › <a data-crumb="iveco">Iveco</a> › <b style="color:var(--tx)">Painel Eurocargo / Tector</b></div>
+<div class="sc">
+<div class="sh"><span class="dot" id="ipDot" style="background:var(--mu)"></span>Simular o motor (EDC7, SA 00) para o painel — transmissão contínua</div>
+<p class="mu">Painel Iveco 504101676 (270 CV) — rede J1939 <b>250 kbps</b>, painel no endereço <b>0x17</b>. No Tector o sensor de nível do óleo (44043) é ligado ao EDC7, que manda o nível ao painel pela CAN. Aqui o CAN Lab faz o papel do motor e transmite as mensagens sem parar, usando as posições livres do firmware <b>v2.0</b>. Ao ligar, o canal vai para <b>Normal a 250 kbps</b>; ao desligar, volta como estava. <b>Dica:</b> ligue a transmissão <b>antes</b> de dar a chave no painel — muitos painéis Iveco só mostram o nível do óleo nos primeiros segundos, com o motor parado (rotação 0).</p>
+<div class="row" style="margin:10px 0;gap:10px;flex-wrap:wrap">
+<button id="ipOn" class="btn-ok" style="font-size:15px;padding:10px 20px">▶ Ligar transmissão</button>
+<button id="ipOff">■ Desligar</button>
+<span class="bdg" id="ipSt">desligado</span>
+</div>
+<div class="wrap" style="max-height:none"><table class="ecu-tbl"><thead><tr><th style="width:40px">On</th><th>Mensagem</th><th style="width:38%">Valor</th><th>ID · período</th><th>Bytes</th></tr></thead><tbody>
+<tr><td><input type="checkbox" id="ipE0" checked></td><td class="fname"><b>Nível do óleo</b> + pressão do óleo + nível da água<br><span class="mu">EFL/P1 (PGN 65263) · SPN 98 / 100 / 111</span></td>
+<td>Óleo <input type="range" id="ipOil" min="0" max="100" value="80" style="width:110px"> <b id="ipOilV"></b><br>
+Pressão <input type="range" id="ipOp" min="0" max="1000" step="4" value="0" style="width:110px"> <b id="ipOpV"></b><br>
+Água <input type="range" id="ipCl" min="0" max="100" value="100" style="width:110px"> <b id="ipClV"></b></td>
+<td class="fid">18FEEF00 · 500 ms</td><td class="mu" id="ipB0" style="font-family:monospace"></td></tr>
+<tr><td><input type="checkbox" id="ipE1"></td><td class="fname"><b>Temperatura da água e do óleo</b><br><span class="mu">ET1 (PGN 65262) · SPN 110 / 175</span></td>
+<td>Água <input type="range" id="ipWt" min="-40" max="130" value="80" style="width:110px"> <b id="ipWtV"></b><br>
+Óleo <input type="range" id="ipOt" min="-40" max="150" value="90" style="width:110px"> <b id="ipOtV"></b></td>
+<td class="fid">18FEEE00 · 1000 ms</td><td class="mu" id="ipB1" style="font-family:monospace"></td></tr>
+<tr><td><input type="checkbox" id="ipE2"></td><td class="fname"><b>Rotação do motor</b><br><span class="mu">EEC1 (PGN 61444) · SPN 190 — deixe em 0 para ver o nível do óleo</span></td>
+<td><input type="range" id="ipRpm" min="0" max="3000" step="50" value="0" style="width:150px"> <b id="ipRpmV"></b></td>
+<td class="fid">0CF00400 · 50 ms</td><td class="mu" id="ipB2" style="font-family:monospace"></td></tr>
+<tr><td><input type="checkbox" id="ipE3"></td><td class="fname"><b>Nível de combustível (teste)</b><br><span class="mu">Dash Display (PGN 65276) · SPN 96 — este painel mede o combustível no próprio sensor, então deve ignorar</span></td>
+<td><input type="range" id="ipFu" min="0" max="100" value="50" style="width:110px"> <b id="ipFuV"></b> · SA <input id="ipFuSa" value="00" style="width:34px"></td>
+<td class="fid" id="ipI3">18FEFC00 · 1000 ms</td><td class="mu" id="ipB3" style="font-family:monospace"></td></tr>
+<tr><td><input type="checkbox" id="ipE4"></td><td class="fname"><b>Mensagem livre</b><br><span class="mu">para testar IDs proprietários</span></td>
+<td>ID <input id="ipLi" value="" placeholder="18FF0000" style="width:90px"> bytes <input id="ipLd" placeholder="FF FF FF FF FF FF FF FF" style="width:170px;font-family:monospace"> ms <input id="ipLp" value="500" style="width:50px"></td>
+<td class="fid" id="ipI4">—</td><td class="mu" id="ipB4" style="font-family:monospace"></td></tr>
+</tbody></table></div>
+<p class="mu" style="margin-top:8px">Escalas J1939: nível 0,4 %/bit (byte <code>FA</code> = 100 %), pressão 4 kPa/bit, temperatura da água °C + 40, temperatura do óleo 1/32 °C − 273, rotação 1/8 rpm. As alterações nos controles são aplicadas na hora com a transmissão ligada.</p>
+</div>
+<div class="sc" style="margin-top:14px">
+<div class="sh"><span class="dot" id="ipMDot" style="background:var(--mu)"></span>O que o painel está transmitindo (SA 0x17)</div>
+<p class="mu">O próprio painel manda na rede os valores que ele <b>mede nos sensores ligados nele</b>: o nível de combustível (<code>18FEFC17</code> byte 2) e o EFL/P1 (<code>18FEEF17</code>). Use esta leitura para ajustar um resistor/potenciômetro no lugar do sensor sem precisar olhar o display. Funciona com a transmissão ligada ou desligada (com o painel sozinho, deixe o canal em Normal para ele receber ACK).</p>
+<div class="row" style="margin:10px 0;gap:10px;flex-wrap:wrap"><button id="ipMon">▶ Acompanhar painel</button><span class="mu" id="ipMSt"></span></div>
+<div class="row" style="gap:20px;flex-wrap:wrap;margin-bottom:10px">
+<div><span class="mu">Combustível (medido pelo painel)</span><br><b id="ipRFu" style="font-size:22px;color:var(--c1)">—</b></div>
+<div><span class="mu">Nível do óleo no EFL/P1 do painel</span><br><b id="ipROil" style="font-size:22px;color:var(--c1)">—</b></div>
+<div><span class="mu">Nível da água no EFL/P1 do painel</span><br><b id="ipRCl" style="font-size:22px;color:var(--c1)">—</b></div>
+<div><span class="mu">DM1 do painel</span><br><b id="ipRDm" style="font-size:16px">—</b></div>
+</div>
+<div class="wrap" style="max-height:none"><table class="ecu-tbl"><thead><tr><th>ID</th><th>Nome provável</th><th>Qtd.</th><th>Período</th><th>Últimos dados</th></tr></thead><tbody id="ipRows"><tr><td colspan="5" class="mu">Clique em "Acompanhar painel".</td></tr></tbody></table></div>
 </div>
 </section>
 
@@ -678,7 +726,7 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
 </div>
 <div class="sys-box">
 <h3>Informações</h3>
-<div class="mu">Petterson Tools · PT CAN Lab v2.26 (PT-CAN-01) — Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
+<div class="mu">Petterson Tools · PT CAN Lab v2.27 (PT-CAN-01) — ECU › Iveco › Painel Eurocargo/Tector (simula o motor: nível do óleo) · Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
 <div class="mu">ESP32 + MCP2515 + TJA1050 · J1939 250 kbps</div>
 <div class="mu" id="sysHeap"></div>
 </div>
@@ -1108,7 +1156,7 @@ $('#bNoAck').onclick=()=>cmd('m normal');
 $$('[data-c]').forEach(b=>b.onclick=()=>cmd(b.dataset.c));
 $('#xt').onchange=e=>cmd('k '+e.target.value);
 
-const ECU_PGS=['mrc','ecu','sim','kwp','cmId','cmPar','mbSp','vvFc','mbGs','ivEdc'];  // v2.12: + ivEdc  // v2.8: + mbGs  // v2.7: + vvFc  // v2.5: + mbSp  // v1.3: páginas do grupo ECU (v1.4: + kwp)
+const ECU_PGS=['mrc','ecu','sim','kwp','cmId','cmPar','mbSp','vvFc','mbGs','ivEdc','ivPn'];  // v2.27: + ivPn  // v2.12: + ivEdc  // v2.8: + mbGs  // v2.7: + vvFc  // v2.5: + mbSp  // v1.3: páginas do grupo ECU (v1.4: + kwp)
 function go(p){tab=p;if(p==='cmPar')setTimeout(parAtualiza,50);const g=ECU_PGS.includes(p)?'mrc':p;$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.p==g));$$('.pg').forEach(s=>s.classList.toggle('on',s.id==p));
  if(p==='sys')updFs();if(p==='cfg')renderCfgList();}
 $$('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.p==='mrc')ecuMenu('home');else go(b.dataset.p)});
@@ -2202,6 +2250,75 @@ async function obLer(){
  finally{await obFloodDesliga();if(ant){await fcCmd('v '+ant.kbps);await fcCmd('m '+(ant.modo==='normal'?'normal':'escuta'))}btn.disabled=false}
 }
 $('#ivDm1').onclick=ivLerDm1;
+// ===================== v2.27: Iveco painel Eurocargo/Tector =====================
+// O CAN Lab faz o papel do EDC7 (SA 00) usando as posições livres 0–4 do transmissor periódico do firmware v2.0
+// (a posição 5 fica para o FC automático do OBD-II). 0x308/0x608 do painel Sprinter ficam desligados.
+let ipOn=false,ipAnt=null,ipTm=null,ipMonOn=false;
+const ipH=(v,n)=>hx(Math.max(0,Math.round(v)),n);
+function ipMsgs(){
+ const oil=+$('#ipOil').value,op=+$('#ipOp').value,cl=+$('#ipCl').value,wt=+$('#ipWt').value,ot=+$('#ipOt').value,rpm=+$('#ipRpm').value,fu=+$('#ipFu').value;
+ $('#ipOilV').textContent=oil+' %';$('#ipOpV').textContent=op+' kPa ('+(op/100).toFixed(1)+' bar)';$('#ipClV').textContent=cl+' %';
+ $('#ipWtV').textContent=wt+' °C';$('#ipOtV').textContent=ot+' °C';$('#ipRpmV').textContent=rpm+' rpm';$('#ipFuV').textContent=fu+' %';
+ const otr=Math.round((ot+273)*32),r8=Math.round(rpm*8);
+ const fsa=($('#ipFuSa').value.replace(/[^0-9a-fA-F]/g,'')||'00').slice(-2).padStart(2,'0').toUpperCase();
+ $('#ipI3').textContent='18FEFC'+fsa+' · 1000 ms';
+ const li=$('#ipLi').value.replace(/[^0-9a-fA-F]/g,'').toUpperCase(),ld=$('#ipLd').value.replace(/[^0-9a-fA-F]/g,'').toUpperCase().slice(0,16);
+ $('#ipI4').textContent=li?li+' · '+(+$('#ipLp').value||500)+' ms':'—';
+ return[
+  {en:$('#ipE0').checked,id:'18FEEF00',x:1,per:500,d:'FFFF'+ipH(oil/0.4,2)+ipH(op/4,2)+'FFFFFF'+ipH(cl/0.4,2)},
+  {en:$('#ipE1').checked,id:'18FEEE00',x:1,per:1000,d:ipH(wt+40,2)+'FF'+ipH(otr&255,2)+ipH(otr>>8,2)+'FFFFFFFF'},
+  {en:$('#ipE2').checked,id:'0CF00400',x:1,per:50,d:'F07D7D'+ipH(r8&255,2)+ipH(r8>>8,2)+'FFFF7D'},
+  {en:$('#ipE3').checked,id:'18FEFC'+fsa,x:1,per:1000,d:'FF'+ipH(fu/0.4,2)+'FFFFFFFFFFFF'},
+  {en:$('#ipE4').checked&&!!li&&ld.length>=2,id:li||'0',x:li.length>3?1:0,per:+$('#ipLp').value||500,d:ld}]}
+function ipMostra(){ipMsgs().forEach((m,i)=>{$('#ipB'+i).textContent=m.d?m.d.match(/../g).join(' '):''})}
+async function ipAplica(){const ms=ipMsgs();ipMostra();if(!ipOn)return;
+ for(let i=0;i<ms.length;i++){const m=ms[i];
+  await fetch('/api/mb/slot?i='+i+'&x='+m.x+'&id='+m.id+'&d='+(m.d||'00')+'&per='+m.per+'&en='+(m.en?1:0))}}
+function ipAgenda(){ipMostra();clearTimeout(ipTm);ipTm=setTimeout(()=>ipAplica().catch(()=>{}),250)}
+async function ipLiga(){
+ if(!USB.on){msg('Conecte o USB primeiro');return}if(ipOn)return;
+ const st=$('#ipSt');st.className='bdg';st.textContent='ligando…';
+ try{const r=await fetch('/api/mb');if(!r.ok)throw 0}catch(e){st.className='bdg er';st.textContent='precisa do firmware v2.0';msg('Esta função precisa do firmware CAN_Lab_USB v2.0 (transmissor periódico)');return}
+ try{const j=await(await fetch('/api/status')).json();ipAnt={kbps:j.kbps,modo:j.modo}}catch(e){ipAnt=null}
+ await fetch('/api/mb/msg?i=0&en=0&per=20');await fetch('/api/mb/msg?i=1&en=0&per=100');   // sem 0x308/0x608 na rede
+ ipOn=true;await ipAplica();
+ await fetch('/api/mb/set?on=1');await fcSleep(100);
+ await fcCmd('v 250');await fcCmd('m normal');   // o modo Mercedes liga em 500k: volta para os 250k do J1939
+ st.className='bdg ok';st.textContent='transmitindo · 250 kbps Normal';$('#ipDot').style.background='var(--ok)';
+ msg('Painel Iveco: simulação do motor ligada — dê a chave no painel agora')}
+async function ipDesliga(){if(!ipOn)return;ipOn=false;
+ try{for(let i=0;i<5;i++)await fetch('/api/mb/slot?i='+i+'&x=1&id=0&d=00&per=100&en=0');
+  await fetch('/api/mb/set?on=0');await fetch('/api/mb/msg?i=0&en=1&per=20');await fetch('/api/mb/msg?i=1&en=1&per=100');
+  if(ipAnt){await fcCmd('v '+ipAnt.kbps);await fcCmd('m '+(ipAnt.modo==='normal'?'normal':'escuta'))}}catch(e){}
+ $('#ipSt').className='bdg';$('#ipSt').textContent='desligado';$('#ipDot').style.background='var(--mu)';msg('Painel Iveco: simulação desligada')}
+const IP_NOMES={'FEEF':'EFL/P1 — níveis/pressões (óleo byte 3, água byte 8)','FEFC':'Dash Display — combustível (byte 2)','FECA':'DM1 — falhas ativas','EA00':'Pedido (Request)','EC00':'TP.CM (BAM)','EB00':'TP.DT (dados do BAM)','DE00':'proprietária Iveco','D000':'proprietária (iluminação?)','FFA9':'proprietária B','EE00':'Address Claim','FEC1':'Hodômetro (VDHR)','FEF1':'Velocidade (CCVS)'};
+async function ipMonitor(){
+ if(ipMonOn){ipMonOn=false;$('#ipMon').textContent='▶ Acompanhar painel';$('#ipMSt').textContent='parado';$('#ipMDot').style.background='var(--mu)';return}
+ if(!USB.on){msg('Conecte o USB primeiro');return}
+ ipMonOn=true;$('#ipMon').textContent='■ Parar';$('#ipMDot').style.background='var(--ok)';
+ const ids={},bam={};let s=await cabecaFrames();
+ while(ipMonOn){
+  let j;try{j=await framesDesde(s)}catch(e){await fcSleep(500);continue}s=j.h;
+  for(const f of j.f){const[t,id,fl,len,dh]=f;if(!(fl&1)||(id&255)!==0x17)continue;
+   const d=parseHex(dh),pf=(id>>>16)&255;const pg=pf<240?((id>>>8)&0xFF00):((id>>>8)&0xFFFF);const k=hx(id,8);
+   const o=ids[k]||(ids[k]={n:0,t0:t,t:t,pg,d:''});o.n++;o.per=o.n>1?(t-o.t0)/(o.n-1):0;o.t=t;o.d=dh.match(/../g).join(' ');
+   if(pg===0xFEFC)$('#ipRFu').textContent=d[1]>=0xFB?(d[1]===0xFE?'ERRO (FE)':'— ('+hx(d[1],2)+')'):(d[1]*0.4).toFixed(1)+' %  ('+hx(d[1],2)+')';
+   if(pg===0xFEEF){$('#ipROil').textContent=d[2]>=0xFB?(d[2]===0xFE?'ERRO (FE)':'— ('+hx(d[2],2)+')'):(d[2]*0.4).toFixed(1)+' %  ('+hx(d[2],2)+')';
+    $('#ipRCl').textContent=d[7]>=0xFB?(d[7]===0xFE?'ERRO (FE)':'— ('+hx(d[7],2)+')'):(d[7]*0.4).toFixed(1)+' %  ('+hx(d[7],2)+')'}
+   if(pf===0xEC&&d[0]===0x20&&(d[5]|d[6]<<8|d[7]<<16)===0xFECA)bam.n=d[3],bam.tam=d[1],bam.pk={};
+   if(pf===0xEB&&bam.pk){bam.pk[d[0]]=d.slice(1);if(Object.keys(bam.pk).length>=bam.n){let a=[];for(let q=1;q<=bam.n;q++)a=a.concat(bam.pk[q]||[]);a=a.slice(0,bam.tam);
+     $('#ipRDm').textContent=Math.floor((a.length-2)/4)+' falhas ativas';bam.pk=null}}
+   if(pg===0xFECA)$('#ipRDm').textContent=(d[2]|d[3]|d[4])?'1 falha ativa':'sem falhas'}
+  $('#ipRows').innerHTML=Object.keys(ids).sort().map(k=>{const o=ids[k],pk=hx(o.pg,4);
+   return '<tr><td class="fid">'+k+'</td><td class="fname">'+(IP_NOMES[pk]||'PGN '+pk)+'</td><td>'+o.n+'</td><td>'+(o.per?Math.round(o.per)+' ms':'—')+'</td><td class="mu" style="font-family:monospace">'+o.d+'</td></tr>'}).join('')||'<tr><td colspan="5" class="mu">Nenhum frame do painel (SA 0x17) ainda — confira 250 kbps, Normal, CAN-H/CAN-L e GND.</td></tr>';
+  $('#ipMSt').textContent=Object.values(ids).reduce((a,o)=>a+o.n,0)+' frames do painel';
+  await fcSleep(400)}
+}
+$('#ipOn').onclick=ipLiga;$('#ipOff').onclick=ipDesliga;$('#ipMon').onclick=ipMonitor;
+['ipOil','ipOp','ipCl','ipWt','ipOt','ipRpm','ipFu','ipFuSa','ipLi','ipLd','ipLp'].forEach(i=>$('#'+i).addEventListener('input',ipAgenda));
+['ipE0','ipE1','ipE2','ipE3','ipE4'].forEach(i=>$('#'+i).addEventListener('change',ipAgenda));
+ipMostra();
+
 // v2.25: completar o Dashboard com OBD-II (ISO 15765-4). O EDC7 Iveco manda a temp. da água como ERRO (FE) no
 // J1939, mas responde o PID 05 pelo OBD-II (é de onde o Ancel tira o valor). Quando o J1939 não informa ou vem
 // com ERRO, a página pergunta o PID equivalente (1 por vez, ~1 s) e mostra "via OBD-II" embaixo do mostrador.
