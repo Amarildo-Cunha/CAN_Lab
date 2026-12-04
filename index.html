@@ -158,7 +158,7 @@ table{font-size:13px}
 #serLog{max-height:30vh}.noack b{color:var(--c1)}.noack span{flex:1;line-height:1.5}
 footer{margin:28px 28px 0}
 </style></head><body><div class="wrapx">
-<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.38 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
+<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.39 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
 <div id="msg">Carregando configuração…</div>
 <div class="semusb" id="semusb"><b>Ligue o ESP32 no cabo USB e clique em "Conectar USB".</b><br>
 Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduino IDE antes: só um programa pode usar a porta.<br>
@@ -438,8 +438,10 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
 <div class="crumb"><a data-crumb="home">ECU</a> › <a data-crumb="scania">Scania</a> › <b style="color:var(--tx)">I/O control (atuadores)</b></div>
 <div class="sc">
 <div class="sh"><span class="dot" id="sioDot" style="background:var(--mu)"></span><span>I/O control EMS — teste de atuadores (KWP2000 2F)</span></div>
+<p class="mu" style="color:var(--wa)">Se <b>Forçar (06)</b> der <b>NRC 80</b> em todos os atuadores (ler funciona, forçar não), a sessão está errada: o XCOM usa <b>HardwareTestSession</b>, não a 81. Troque o nº da sessão ao lado e clique em <b>Abrir comunicação</b> até o Forçar ser aceito (valores comuns para testar: 85, 86, 87, 90, 92, A0).</p>
 <p class="mu">Reproduz a tela I/O control do XCOM. Serviço <b>2F</b> (InputOutputControlByCommonIdentifier): <b>01</b> lê o valor atual, <b>06</b> força o valor (coluna "Ov" marcada no XCOM), <b>00</b> devolve o controle à ECU. Precisa da sessão aberta (a página abre sozinha com 10 81) e do TesterPresent, que o firmware manda sozinho; o valor forçado <b>só vale enquanto a comunicação está ativa</b> e volta ao normal quando a sessão cai ou ao devolver o controle. Use com a ECU na bancada.</p>
 <div class="row" style="margin:6px 0;gap:10px">
+<label class="mu" style="display:flex;gap:4px;align-items:center">Sessão <input id="sioSes" value="81" style="width:46px;font-family:monospace"></label>
 <button id="sioAbrir">Abrir comunicação</button>
 <button id="sioDevTudo" class="btn-danger">Devolver controle de tudo (00)</button>
 <span class="mu" id="sioSt"></span>
@@ -822,7 +824,7 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
 </div>
 <div class="sys-box">
 <h3>Informações</h3>
-<div class="mu">Petterson Tools · PT CAN Lab v2.38 (PT-CAN-01) — I/O control com ventilador (F407) e acelerador (F40E) · I/O control com ar-condicionado (F402) · I/O control com freio de escape (F40A) · ECU › Scania › I/O control (teste de atuadores: imobilizador e arranque, KWP 2F) · catálogo de 484 variáveis do XCOM na Medição ao vivo · ECU › Scania › Medição ao vivo (KWP 22 + ID do XCOM) · ECU › Scania › Leitura de falhas (KWP 17 FF FF: contagem e data/hora como o XCOM) · ECU › Iveco › Painel Eurocargo/Tector (teste e alinhamento de ponteiros) · Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
+<div class="mu">Petterson Tools · PT CAN Lab v2.39 (PT-CAN-01) — I/O control com nº de sessão configurável (HardwareTestSession) · I/O control com ventilador (F407) e acelerador (F40E) · I/O control com ar-condicionado (F402) · I/O control com freio de escape (F40A) · ECU › Scania › I/O control (teste de atuadores: imobilizador e arranque, KWP 2F) · catálogo de 484 variáveis do XCOM na Medição ao vivo · ECU › Scania › Medição ao vivo (KWP 22 + ID do XCOM) · ECU › Scania › Leitura de falhas (KWP 17 FF FF: contagem e data/hora como o XCOM) · ECU › Iveco › Painel Eurocargo/Tector (teste e alinhamento de ponteiros) · Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
 <div class="mu">ESP32 + MCP2515 + TJA1050 · J1939 250 kbps</div>
 <div class="mu" id="sysHeap"></div>
 </div>
@@ -1974,7 +1976,7 @@ setInterval(()=>{if(tab==='kwp'&&!kwpRun)kwpStat()},1500);
 // 1 byte (0/1): imobilizador F430, ar-condicionado F402. 2 bytes (% × 10): arranque F403, freio de escape F40A, ventilador F407, acelerador F40E (03E8=100%).
 let sioAberto=false;
 function sioLog(t){const e=$('#sioLog');e.textContent=new Date().toLocaleTimeString('pt-BR')+'  '+t+'\n'+e.textContent}
-async function sioAbre(){if(sioAberto)return;await scdAbre();sioAberto=true;$('#sioDot').style.background='var(--ok)'}
+async function sioAbre(){if(sioAberto)return;const ses=($('#sioSes').value||'81').replace(/[^0-9a-fA-F]/g,'')||'81';const o=await kwpJ('/api/kwp/open?ses='+ses);if(!o.ok)throw new Error(o.err||'falha ao abrir sessão '+ses);sioAberto=true;$('#sioDot').style.background='var(--ok)'}
 async function sioReq(id,iocp,valHex){id=id.replace(/[^0-9a-fA-F]/g,'').toUpperCase().padStart(4,'0');
  const req='2F'+id+iocp+(valHex||'');
  const j=await kwpJ('/api/kwp?req='+req+'&t=2000');const r=j.h?parseHex(j.h):[];
@@ -1984,6 +1986,7 @@ async function sioReq(id,iocp,valHex){id=id.replace(/[^0-9a-fA-F]/g,'').toUpperC
 async function sioLer(id,campo,fmt){try{await sioAbre();const d=await sioReq(id,'01');if(d&&campo){const el=$(campo);if(el)el.innerHTML=fmt?fmt(d):fmtHx(d.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(''));}return d}catch(e){$('#sioSt').textContent='❌ '+e.message;$('#sioSt').style.color='var(--er)'}}
 const sioFmtImmo=d=>d[0]===1?'<b style="color:var(--wa)">1 · ligado</b>':'<b style="color:var(--ok)">0 · desligado</b>';
 const sioFmtStart=d=>{let v=0;for(const x of d)v=v*256+x;return '<b>'+(v/10).toFixed(1)+' %</b>'};
+document.getElementById('sioSes').addEventListener('change',()=>{sioAberto=false});
 $('#sioAbrir').onclick=async()=>{try{sioAberto=false;await sioAbre();$('#sioSt').style.color='var(--ok)';$('#sioSt').textContent='Comunicação aberta — sessão de teste';sioLer('F430','#sioImmoA',sioFmtImmo);sioLer('F403','#sioStartA',sioFmtStart);sioLer('F40A','#sioEbA',sioFmtStart);sioLer('F402','#sioAcA',sioFmtImmo);sioLer('F407','#sioFanA',sioFmtStart);sioLer('F40E','#sioThrA',sioFmtStart)}catch(e){$('#sioSt').style.color='var(--er)';$('#sioSt').textContent='❌ '+e.message}};
 document.addEventListener('click',async e=>{
  const pre=e.target.closest('[data-siopre]');if(pre){$('#sioStart').value=pre.dataset.siopre;return}
