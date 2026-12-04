@@ -158,7 +158,7 @@ table{font-size:13px}
 #serLog{max-height:30vh}.noack b{color:var(--c1)}.noack span{flex:1;line-height:1.5}
 footer{margin:28px 28px 0}
 </style></head><body><div class="wrapx">
-<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.36 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
+<header><div class="brand">PETTERSON <b>TOOLS</b></div><div class="hrow"><h1>CAN Lab <small>v2.37 · USB</small></h1><button id="bUsb" class="pri">Conectar USB</button><span id="con" class="bdg">desconectado</span><span class="mu" id="info"></span></div></header>
 <div id="msg">Carregando configuração…</div>
 <div class="semusb" id="semusb"><b>Ligue o ESP32 no cabo USB e clique em "Conectar USB".</b><br>
 Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduino IDE antes: só um programa pode usar a porta.<br>
@@ -460,6 +460,10 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
    <button data-siopre2="50" class="simPre" style="padding:3px 8px">50</button><button data-siopre2="100" class="simPre" style="padding:3px 8px">100</button></div></td>
  <td class="fval" id="sioEbA">—</td>
  <td><button data-sioset="eb" class="btn-ok">Forçar</button> <button data-sioget="F40A">Ler</button> <button data-sioret="F40A" class="btn-ok">Parar / devolver</button></td></tr>
+<tr><td class="fid">F402</td><td class="fname">Ar-condicionado (Ac actuator)</td>
+ <td><select id="sioAc"><option value="0">0 = Desligado</option><option value="1">1 = Ligado</option></select></td>
+ <td class="fval" id="sioAcA">—</td>
+ <td><button data-sioset="ac" class="btn-ok">Forçar</button> <button data-sioget="F402">Ler</button> <button data-sioret="F402" class="btn-ok">Devolver</button></td></tr>
 </tbody></table></div>
 <div class="sh" style="margin-top:14px"><span>Comando livre 2F (qualquer atuador)</span></div>
 <p class="mu">Valor em hex, 1 ou 2 bytes conforme o atuador (imobilizador = 1 byte; arranque = 2 bytes, valor = % × 10, ex. 0320 = 80,0%).</p>
@@ -808,7 +812,7 @@ Escolha a porta COM do ESP32 (CP210x ou CH340). Feche o Monitor Serial do Arduin
 </div>
 <div class="sys-box">
 <h3>Informações</h3>
-<div class="mu">Petterson Tools · PT CAN Lab v2.36 (PT-CAN-01) — I/O control com freio de escape (F40A) · ECU › Scania › I/O control (teste de atuadores: imobilizador e arranque, KWP 2F) · catálogo de 484 variáveis do XCOM na Medição ao vivo · ECU › Scania › Medição ao vivo (KWP 22 + ID do XCOM) · ECU › Scania › Leitura de falhas (KWP 17 FF FF: contagem e data/hora como o XCOM) · ECU › Iveco › Painel Eurocargo/Tector (teste e alinhamento de ponteiros) · Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
+<div class="mu">Petterson Tools · PT CAN Lab v2.37 (PT-CAN-01) — I/O control com ar-condicionado (F402) · I/O control com freio de escape (F40A) · ECU › Scania › I/O control (teste de atuadores: imobilizador e arranque, KWP 2F) · catálogo de 484 variáveis do XCOM na Medição ao vivo · ECU › Scania › Medição ao vivo (KWP 22 + ID do XCOM) · ECU › Scania › Leitura de falhas (KWP 17 FF FF: contagem e data/hora como o XCOM) · ECU › Iveco › Painel Eurocargo/Tector (teste e alinhamento de ponteiros) · Dashboard completa com OBD-II · Dashboard por ECU (esconde o que a ECU não informa) · ECU › Iveco › EDC7 (OBD-II ISO 15765-4 · DM1 com nome Iveco) · ECU › Mercedes › GS (diagnóstico KWP 4F5/4F4 · tabela de válvulas) · ECU › Volvo › FCIOM (teste de comunicação) · aviso de ACK na transmissão · ECU › Mercedes › Painel Sprinter (CAN 500 kbps), ECU › Cummins, parâmetros J1939</div>
 <div class="mu">ESP32 + MCP2515 + TJA1050 · J1939 250 kbps</div>
 <div class="mu" id="sysHeap"></div>
 </div>
@@ -1957,7 +1961,7 @@ setInterval(()=>{if(tab==='kwp'&&!kwpRun)kwpStat()},1500);
 
 // ===== v2.35: I/O control EMS Scania (KWP 2F, teste de atuadores) =====
 // Capturado do XCOM (04/12): 2F <ID> 01 = lê estado; 2F <ID> 06 <valor> = força (coluna Ov); 2F <ID> 00 = devolve.
-// Imobilizador ID F430 (1 byte: 0 desligado/liberado, 1 ligado). Starter ID F403 e freio de escape ID F40A (2 bytes, valor = % × 10: 0320=80%, 03E8=100%).
+// Imobilizador F430 e ar-condicionado F402 (1 byte: 0/1). Starter F403 e freio de escape F40A (2 bytes, valor = % × 10: 0320=80%, 03E8=100%).
 let sioAberto=false;
 function sioLog(t){const e=$('#sioLog');e.textContent=new Date().toLocaleTimeString('pt-BR')+'  '+t+'\n'+e.textContent}
 async function sioAbre(){if(sioAberto)return;await scdAbre();sioAberto=true;$('#sioDot').style.background='var(--ok)'}
@@ -1970,22 +1974,23 @@ async function sioReq(id,iocp,valHex){id=id.replace(/[^0-9a-fA-F]/g,'').toUpperC
 async function sioLer(id,campo,fmt){try{await sioAbre();const d=await sioReq(id,'01');if(d&&campo){const el=$(campo);if(el)el.innerHTML=fmt?fmt(d):fmtHx(d.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(''));}return d}catch(e){$('#sioSt').textContent='❌ '+e.message;$('#sioSt').style.color='var(--er)'}}
 const sioFmtImmo=d=>d[0]===1?'<b style="color:var(--wa)">1 · ligado</b>':'<b style="color:var(--ok)">0 · desligado</b>';
 const sioFmtStart=d=>{let v=0;for(const x of d)v=v*256+x;return '<b>'+(v/10).toFixed(1)+' %</b>'};
-$('#sioAbrir').onclick=async()=>{try{sioAberto=false;await sioAbre();$('#sioSt').style.color='var(--ok)';$('#sioSt').textContent='Comunicação aberta — sessão de teste';sioLer('F430','#sioImmoA',sioFmtImmo);sioLer('F403','#sioStartA',sioFmtStart);sioLer('F40A','#sioEbA',sioFmtStart)}catch(e){$('#sioSt').style.color='var(--er)';$('#sioSt').textContent='❌ '+e.message}};
+$('#sioAbrir').onclick=async()=>{try{sioAberto=false;await sioAbre();$('#sioSt').style.color='var(--ok)';$('#sioSt').textContent='Comunicação aberta — sessão de teste';sioLer('F430','#sioImmoA',sioFmtImmo);sioLer('F403','#sioStartA',sioFmtStart);sioLer('F40A','#sioEbA',sioFmtStart);sioLer('F402','#sioAcA',sioFmtImmo)}catch(e){$('#sioSt').style.color='var(--er)';$('#sioSt').textContent='❌ '+e.message}};
 document.addEventListener('click',async e=>{
  const pre=e.target.closest('[data-siopre]');if(pre){$('#sioStart').value=pre.dataset.siopre;return}
  const pre2=e.target.closest('[data-siopre2]');if(pre2){$('#sioEb').value=pre2.dataset.siopre2;return}
  const set=e.target.closest('[data-sioset]');if(set){
   if(set.dataset.sioset==='immo'){const v=$('#sioImmo').value;await sioAbre();const d=await sioReq('F430','06',v==='1'?'01':'00');if(d)msg('Imobilizador forçado em '+v);sioLer('F430','#sioImmoA',sioFmtImmo)}
+  else if(set.dataset.sioset==='ac'){const v=$('#sioAc').value;await sioAbre();const d=await sioReq('F402','06',v==='1'?'01':'00');if(d)msg('Ar-condicionado forçado em '+v);sioLer('F402','#sioAcA',sioFmtImmo)}
   else if(set.dataset.sioset==='start'){const pct=Math.max(0,Math.min(100,+$('#sioStart').value||0));
    if(pct>0&&!confirm('Acionar o MOTOR DE ARRANQUE a '+pct+'%? O motor vai girar. Confirme que a bancada está segura.'))return;
    const raw=Math.round(pct*10),hx=raw.toString(16).toUpperCase().padStart(4,'0');await sioAbre();const d=await sioReq('F403','06',hx);if(d)msg('Arranque forçado em '+pct+'%');sioLer('F403','#sioStartA',sioFmtStart)}
   else{const pct=Math.max(0,Math.min(100,+$('#sioEb').value||0));
    const raw=Math.round(pct*10),hx=raw.toString(16).toUpperCase().padStart(4,'0');await sioAbre();const d=await sioReq('F40A','06',hx);if(d)msg('Freio de escape forçado em '+pct+'%');sioLer('F40A','#sioEbA',sioFmtStart)}
   return}
- const get=e.target.closest('[data-sioget]');if(get){const id=get.dataset.sioget;const cf=id==='F430'?'#sioImmoA':id==='F40A'?'#sioEbA':'#sioStartA';sioLer(id,cf,id==='F430'?sioFmtImmo:sioFmtStart);return}
- const ret=e.target.closest('[data-sioret]');if(ret){const id=ret.dataset.sioret;await sioAbre();await sioReq(id,'00');msg('Controle devolvido ('+id+')');if(id==='F403')$('#sioStart').value=0;if(id==='F40A')$('#sioEb').value=0;const cf=id==='F430'?'#sioImmoA':id==='F40A'?'#sioEbA':'#sioStartA';sioLer(id,cf,id==='F430'?sioFmtImmo:sioFmtStart);return}
+ const get=e.target.closest('[data-sioget]');if(get){const id=get.dataset.sioget;const bit=(id==='F430'||id==='F402');const cf=id==='F430'?'#sioImmoA':id==='F402'?'#sioAcA':id==='F40A'?'#sioEbA':'#sioStartA';sioLer(id,cf,bit?sioFmtImmo:sioFmtStart);return}
+ const ret=e.target.closest('[data-sioret]');if(ret){const id=ret.dataset.sioret;await sioAbre();await sioReq(id,'00');msg('Controle devolvido ('+id+')');if(id==='F403')$('#sioStart').value=0;if(id==='F40A')$('#sioEb').value=0;const bit=(id==='F430'||id==='F402');const cf=id==='F430'?'#sioImmoA':id==='F402'?'#sioAcA':id==='F40A'?'#sioEbA':'#sioStartA';sioLer(id,cf,bit?sioFmtImmo:sioFmtStart);return}
 });
-$('#sioDevTudo').onclick=async()=>{try{await sioAbre();for(const id of ['F403','F40A','F430'])await sioReq(id,'00');msg('Controle devolvido de todos os atuadores');$('#sioStart').value=0;$('#sioEb').value=0;sioLer('F430','#sioImmoA',sioFmtImmo);sioLer('F403','#sioStartA',sioFmtStart);sioLer('F40A','#sioEbA',sioFmtStart)}catch(e){$('#sioSt').textContent='❌ '+e.message}};
+$('#sioDevTudo').onclick=async()=>{try{await sioAbre();for(const id of ['F403','F40A','F402','F430'])await sioReq(id,'00');msg('Controle devolvido de todos os atuadores');$('#sioStart').value=0;$('#sioEb').value=0;sioLer('F430','#sioImmoA',sioFmtImmo);sioLer('F403','#sioStartA',sioFmtStart);sioLer('F40A','#sioEbA',sioFmtStart);sioLer('F402','#sioAcA',sioFmtImmo)}catch(e){$('#sioSt').textContent='❌ '+e.message}};
 $('#sioSet6').onclick=async()=>{const id=$('#sioId').value,v=$('#sioVal').value.replace(/[^0-9a-fA-F]/g,'');if(!id||v.length<2){msg('Informe ID e valor hex');return}await sioAbre();await sioReq(id,'06',v.toUpperCase())};
 $('#sioGet1').onclick=async()=>{const id=$('#sioId').value;if(!id)return;await sioAbre();await sioReq(id,'01')};
 $('#sioRet0').onclick=async()=>{const id=$('#sioId').value;if(!id)return;await sioAbre();await sioReq(id,'00');msg('Controle devolvido ('+id+')')};
